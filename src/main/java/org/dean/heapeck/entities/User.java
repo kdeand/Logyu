@@ -1,0 +1,41 @@
+package org.dean.heapeck.entities;
+
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Table(name="users")
+@Entity
+@Setter
+@Getter
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique= true, length=100)
+    @NotBlank
+    private String username;
+
+    @NotBlank
+    @Email
+    @Column(unique = true, length=255)
+    private String email;
+
+    @NotBlank
+    private String password_hash;
+
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime created_at;
+
+    @UpdateTimestamp
+    @Column(updatable = false)
+    private LocalDateTime updated_at;
+}

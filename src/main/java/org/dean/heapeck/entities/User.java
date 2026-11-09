@@ -29,7 +29,7 @@ public class User {
     private String email;
 
     @NotBlank
-    private String password_hash;
+    private String password;
 
     @CreationTimestamp
     @Column(updatable = false)

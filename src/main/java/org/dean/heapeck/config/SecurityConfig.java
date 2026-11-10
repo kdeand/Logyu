@@ -1,6 +1,5 @@
 package org.dean.heapeck.config;
 
-import jakarta.servlet.Filter;
 import org.dean.heapeck.Auth.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,10 +34,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
-                        (Filter) jwtAuthenticationFilter,
+                        jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 );
         return httpSecurity.build();
     }
-    }
+}
 

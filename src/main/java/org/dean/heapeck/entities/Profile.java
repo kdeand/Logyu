@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -23,23 +24,23 @@ public class Profile {
     @NotBlank
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id", referencedColumnName = "id", unique = true)
-    private User user_id;
+    private User user;
 
     @NotBlank
     @Column(length=100)
-    private String display_name;
+    private String displayName;
 
     @NotBlank
     private String bio;
 
     @NotBlank
-    private String avatar_url;
+    private String avatarUrl;
 
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime created_at;
 
-    @CreationTimestamp
-    @Column(updatable = false)
+    @UpdateTimestamp
+    @Column
     private LocalDateTime updated_at;
 }

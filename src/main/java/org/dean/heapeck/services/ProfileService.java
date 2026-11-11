@@ -5,6 +5,7 @@ import org.dean.heapeck.dto.ProfileRequest;
 import org.dean.heapeck.dto.ProfileResponse;
 import org.dean.heapeck.entities.Profile;
 import org.dean.heapeck.entities.User;
+import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.ProfileRepository;
 import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.stereotype.Service;
@@ -41,20 +42,16 @@ public class ProfileService {
     //getbyid
 
     public ProfileResponse getProfileById(Long id) {
-        Profile profile = profileRepository.findById(id).orElse(null);
-
-        if(profile==null){
-            return null;
-        }
-
+        Profile profile = profileRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
         return toResponse(profile);
     }
 
+    //createProfile
     public ProfileResponse createProfile(ProfileRequest request) {
-        User user = userRepository.findById(request.getUserId()).orElse(null);
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 
-        if(profileRepository.existsByUser(user)){
-            return null;
+        if(profileRepository.existsByUser(user)) {
+            throw new IllegalStateException("Profile already exists for this user");
         }
 
         Profile profile = new Profile();
@@ -69,12 +66,8 @@ public class ProfileService {
     }
 
     //updateProfile
-    public ProfileResponse updateProfile(Long id, ProfileRequest request) {
-        User user = userRepository.findById(request.getUserId()).orElse(null);
-
-        if(profileRepository.existsByUser(user)){
-            return null;
-        }
+    public ProfileResponse updateProfile(ProfileRequest request) {
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 
         Profile profile = new Profile();
 
@@ -87,4 +80,13 @@ public class ProfileService {
         return toResponse(savedProfile);
     }
     //deleteProfile
+
+    public boolean deleteProfile(Long id) {
+        if(!profileRepository.existsByUserId(id)) {
+            return false;
+        }
+
+        profileRepository.deleteById(id);
+        return true;
+    }
 }

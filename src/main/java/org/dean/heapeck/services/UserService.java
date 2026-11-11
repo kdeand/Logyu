@@ -3,6 +3,7 @@ package org.dean.heapeck.services;
 import org.dean.heapeck.dto.UserRequest;
 import org.dean.heapeck.dto.UserResponse;
 import org.dean.heapeck.entities.User;
+import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 // import org.dean.heapeck.dto.UserRequest;
@@ -31,6 +32,7 @@ public class UserService {
         );
     }
 
+    //create user
     public UserResponse createUser(UserRequest request) {
         User user = new User();
 
@@ -46,20 +48,13 @@ public class UserService {
 
     //getUserById
     public UserResponse getUserById(Long id) {
-        User user = userRepository.findById(id).orElse(null);
-        if(user==null) {
-            return null;
-        }
+        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with this ID: " + id));
         return toResponse(user);
     }
 
     //updateUser
     public UserResponse updateUser(Long id, UserRequest request){
-        User existingUser = userRepository.findById(id).orElse(null);
-
-        if(existingUser==null) {
-            return null;
-        }
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with this ID: " + id));
 
         existingUser.setUsername(request.getUsername());
         existingUser.setPassword(request.getPassword());

@@ -6,7 +6,6 @@ import org.dean.heapeck.entities.User;
 import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.stereotype.Service;
-// import org.dean.heapeck.dto.UserRequest;
 import java.util.List;
 
 

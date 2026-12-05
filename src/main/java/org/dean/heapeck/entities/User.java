@@ -37,5 +37,5 @@ public class User {
 
     @UpdateTimestamp
     @Column(updatable = false)
-    private LocalDateTime updated_at;
+    private LocalDateTime updated_at; //todo: recheck
 }

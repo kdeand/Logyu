@@ -11,7 +11,6 @@ import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProfileService {
@@ -66,7 +65,7 @@ public class ProfileService {
     }
 
     //updateProfile
-    public ProfileResponse updateProfile(ProfileRequest request) {
+    public ProfileResponse updateProfile(Long id, ProfileRequest request) {
         User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 
         Profile profile = new Profile();

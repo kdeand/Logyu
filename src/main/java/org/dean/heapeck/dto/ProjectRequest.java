@@ -13,4 +13,6 @@ public class ProjectRequest {
 
     @NotBlank
     private String name;
+
+    private String description;
 }

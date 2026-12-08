@@ -28,6 +28,9 @@ public class Project {
     @NotBlank
     private String name;
 
+    @NotBlank
+    private String description;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime created_at;

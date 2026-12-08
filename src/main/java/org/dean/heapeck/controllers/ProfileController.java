@@ -17,6 +17,7 @@ public class ProfileController {
     public ProfileController(ProfileService profileService) {
         this.profileService = profileService;
     }
+
     @GetMapping
     public ResponseEntity<List<ProfileResponse>> Profiles() {
         List<ProfileResponse> profiles = profileService.getAllProfiles();

@@ -46,7 +46,7 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, ProjectRequest project) {
+    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, ProjectRequest project) throws AccessDeniedException {
         ProjectResponse updatedProject = projectService.updateProject(id, project);
 
         if (updatedProject == null) {

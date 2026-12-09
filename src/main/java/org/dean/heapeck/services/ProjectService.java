@@ -40,7 +40,6 @@ public class ProjectService {
     }
 
     //get all
-
     public List<ProjectResponse> getAllProjects(Long user) {
         return projectRepository.findAllByUser_Id(user).stream().map(this::toResponse).toList();
     }
@@ -49,7 +48,6 @@ public class ProjectService {
     public ProjectResponse getProjectById(Long id) throws AccessDeniedException {
         //getcurrentuser
         User currentUser = getCurrentUser();
-        //if statement
 
         Project project = projectRepository.findById(id).orElseThrow(() -> new ProjectNotFoundException("User not found with ID: " + id));
 
@@ -69,9 +67,7 @@ public class ProjectService {
         //getSomething right
         //does it need to sit with a new user? Yes it does.
         User currentUser = getCurrentUser();
-
         Project project = new Project();
-
         project.setUser(currentUser);
         project.setName(request.getName());
         project.setDescription(request.getDescription());
@@ -80,29 +76,34 @@ public class ProjectService {
 
         return toResponse(savedProject);
     }
-
     //updateproject
 
-    public ProjectResponse updateProject(Long id, ProjectRequest request) {
+    public ProjectResponse updateProject(Long id, ProjectRequest request) throws AccessDeniedException{
 
         //pretty sure this needs a lot more logic? like checking if the id exists
         //todo: clean this, put more checks and figure out the logic
-        Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(() -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
+
         User currentUser = getCurrentUser();
 
-        Project project = new Project();
+        Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(()
+                -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
 
-        project.setUser(currentUser);
-        project.setName(request.getName());
-        project.setDescription(request.getDescription());
-        project.setUpdated_at(LocalDateTime.now());
+        if (!currentUser.getId().equals(currentProject.getUser().getId())) {
+            throw new AccessDeniedException(
+                    "You do not own this project"
+            );
+        }
 
-        Project savedProject = projectRepository.save(project);
+        currentProject.setUser(currentUser);
+        currentProject.setName(request.getName());
+        currentProject.setDescription(request.getDescription());
+        currentProject.setUpdated_at(LocalDateTime.now());
+
+        Project savedProject = projectRepository.save(currentProject);
 
         return toResponse(savedProject);
     }
     //deleteproject
-
     //switch this to the appropriate business logic
     public boolean deleteProject(Long id) {
         if(!projectRepository.existsById(id)) {

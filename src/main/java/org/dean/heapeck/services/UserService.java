@@ -26,8 +26,8 @@ public class UserService {
     public UserResponse toResponse(User user) {
         return new UserResponse(
                 user.getId(),
-                user.getEmail(),
-                user.getUsername()
+                user.getUsername(),
+                user.getEmail()
         );
     }
 

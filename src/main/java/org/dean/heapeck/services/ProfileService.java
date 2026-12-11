@@ -65,6 +65,7 @@ public class ProfileService {
     }
 
     //updateProfile
+    //todo: change the logic here, it needs to be existing
     public ProfileResponse updateProfile(Long id, ProfileRequest request) {
         User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 

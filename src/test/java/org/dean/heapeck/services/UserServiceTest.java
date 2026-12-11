@@ -44,7 +44,5 @@ class UserServiceTest {
         List<UserResponse> result = userService.getAllUsers();
         assertTrue(result.isEmpty());
     }
-
-
 }
 

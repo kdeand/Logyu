@@ -7,6 +7,7 @@ import org.dean.heapeck.services.ProfileService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @RestController
@@ -44,7 +45,7 @@ public class ProfileController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProfileResponse> updateProfile(@PathVariable Long id, ProfileRequest profile) {
+    public ResponseEntity<ProfileResponse> updateProfile(@PathVariable Long id, ProfileRequest profile) throws AccessDeniedException {
         ProfileResponse updatedProfile = profileService.updateProfile(id, profile);
 
         if (updatedProfile == null) {
@@ -55,7 +56,7 @@ public class ProfileController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProfile(@PathVariable Long id, ProfileRequest profile) {
+    public ResponseEntity<Void> deleteProfile(@PathVariable Long id, ProfileRequest profile) throws AccessDeniedException {
         boolean deleted = profileService.deleteProfile(id);
 
         if(!deleted) {

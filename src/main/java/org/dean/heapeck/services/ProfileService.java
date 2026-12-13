@@ -9,8 +9,11 @@ import org.dean.heapeck.exceptions.ProfileNotFoundException;
 import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.ProfileRepository;
 import org.dean.heapeck.repositories.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @Service
@@ -34,13 +37,18 @@ public class ProfileService {
         );
     }
 
+    private User getCurrentUser() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+        return (User) authentication.getPrincipal();
+    }
+
     //get all
     public List<ProfileResponse> getAllProfiles(){
         return profileRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     //getbyid
-
     public ProfileResponse getProfileById(Long id) {
         Profile profile = profileRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
         return toResponse(profile);
@@ -66,8 +74,15 @@ public class ProfileService {
     }
 
     //updateProfile
-    public ProfileResponse updateProfile(Long id, ProfileRequest request) {
+    public ProfileResponse updateProfile(Long id, ProfileRequest request) throws AccessDeniedException {
         Profile existingProfile = profileRepository.findById(id).orElseThrow(() -> new ProfileNotFoundException("Profile not found with this id: "));
+
+        User currentUser = getCurrentUser();
+
+        if(!existingProfile.getUser().getId().equals(currentUser.getId())){
+            throw new AccessDeniedException(
+                    "You cannot edit another user's profile");
+        }
 
         existingProfile.setDisplayName(request.getDisplayName());
         existingProfile.setBio(request.getBio());
@@ -78,9 +93,17 @@ public class ProfileService {
     }
     //deleteProfile
 
-    public boolean deleteProfile(Long id) {
+    public boolean deleteProfile(Long id) throws AccessDeniedException {
+
+        Profile existingProfile = profileRepository.findById(id).orElseThrow(() -> new ProfileNotFoundException("Profile not found with this id: " + id));
+        User currentUser = getCurrentUser();
         if(!profileRepository.existsByUserId(id)) {
             return false;
+        }
+
+        if(!existingProfile.getUser().getId().equals(currentUser.getId())){
+            throw new AccessDeniedException(
+                    "You cannot edit another user's profile");
         }
 
         profileRepository.deleteById(id);

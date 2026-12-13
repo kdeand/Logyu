@@ -37,5 +37,5 @@ public class User implements Serializable {
 
     @UpdateTimestamp
     @Column(updatable = false)
-    private LocalDateTime updated_at; //todo: recheck
+    private LocalDateTime updated_at;
 }

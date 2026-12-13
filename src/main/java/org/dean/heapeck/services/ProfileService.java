@@ -5,6 +5,7 @@ import org.dean.heapeck.dto.ProfileRequest;
 import org.dean.heapeck.dto.ProfileResponse;
 import org.dean.heapeck.entities.Profile;
 import org.dean.heapeck.entities.User;
+import org.dean.heapeck.exceptions.ProfileNotFoundException;
 import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.ProfileRepository;
 import org.dean.heapeck.repositories.UserRepository;
@@ -65,18 +66,14 @@ public class ProfileService {
     }
 
     //updateProfile
-    //todo: change the logic here, it needs to be existing
     public ProfileResponse updateProfile(Long id, ProfileRequest request) {
-        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
+        Profile existingProfile = profileRepository.findById(id).orElseThrow(() -> new ProfileNotFoundException("Profile not found with this id: "));
 
-        Profile profile = new Profile();
+        existingProfile.setDisplayName(request.getDisplayName());
+        existingProfile.setBio(request.getBio());
+        existingProfile.setAvatarUrl(request.getAvatarUrl());
 
-        profile.setUser(user);
-        profile.setDisplayName(request.getDisplayName());
-        profile.setBio(request.getBio());
-        profile.setAvatarUrl(request.getAvatarUrl());
-
-        Profile savedProfile = profileRepository.save(profile);
+        Profile savedProfile = profileRepository.save(existingProfile);
         return toResponse(savedProfile);
     }
     //deleteProfile

@@ -81,7 +81,6 @@ public class ProjectService {
     public ProjectResponse updateProject(Long id, ProjectRequest request) throws AccessDeniedException{
 
         //pretty sure this needs a lot more logic? like checking if the id exists
-        //todo: clean this, put more checks and figure out the logic
 
         User currentUser = getCurrentUser();
 

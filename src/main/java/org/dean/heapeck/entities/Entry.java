@@ -11,6 +11,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_entry_project_number",
+                columnNames = {"project_id", "entry_number"}
+        )
+)
 @Setter
 @Getter
 @NoArgsConstructor
@@ -24,9 +30,6 @@ public class Entry {
     @JoinColumn(nullable = false, name = "project_id")
     private Project project;
 
-    @NotNull//maybe? todo: FIGURE THIS OUT
-    private Integer entryNumber;
-
     @NotNull
     private String title;
 
@@ -36,6 +39,10 @@ public class Entry {
     @NotBlank
     private String photoUrl;
 
+    @NotNull
+    @Column(name= "entry_number")
+    private Integer entryNumber;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime created_at;
@@ -43,5 +50,6 @@ public class Entry {
     @UpdateTimestamp
     @Column(updatable = false)
     private LocalDateTime updated_at;
+
 
 }

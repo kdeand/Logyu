@@ -1,5 +1,6 @@
 package org.dean.heapeck.services;
 
+import jakarta.transaction.Transactional;
 import org.dean.heapeck.dto.EntryRequest;
 import org.dean.heapeck.dto.EntryResponse;
 import org.dean.heapeck.entities.Entry;
@@ -35,27 +36,32 @@ public class EntryService {
         );
     }
 
+    //entrycounter
+
     //create
+    @Transactional
     public EntryResponse createEntry(EntryRequest request){
         //getProject id
         //rbac for access ?? < -- figure this out honestly
-
         Project project = projectRepository.findById(request.getProject().getId()).orElseThrow(() -> new ProjectNotFoundException("Project not found with ID: " + request.getProject()));
 
         if(!projectRepository.existsById(project.getId())) {
             throw new IllegalStateException("This project doesn't exist");
         }
+        int nextNumber = project.getLastEntryNumber() + 1;
+        project.setLastEntryNumber(nextNumber);
 
         Entry entry = new Entry();
+        //call entryCount, pass entryid
 
         entry.setProject(request.getProject());
         //entry number need to figure out automatic numbering
+        entry.setEntryNumber(nextNumber);
         entry.setTitle(request.getTitle());
         entry.setDescription(request.getDescription());
         entry.setPhotoUrl(request.getPhoto_url());
 
         Entry savedEntry = entryRepository.save(entry);
-
         return toResponse(savedEntry);
     }
 

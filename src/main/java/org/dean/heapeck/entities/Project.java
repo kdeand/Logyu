@@ -31,6 +31,9 @@ public class Project {
     @NotBlank
     private String description;
 
+    @NotNull
+    private Integer lastEntryNumber = 0;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime created_at;

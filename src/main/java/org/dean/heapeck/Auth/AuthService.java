@@ -9,7 +9,6 @@ import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-
 @Service
 public class AuthService {
 
@@ -22,6 +21,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
+
 
     //toResponse
     UserResponse toResponse(User user) {
@@ -40,9 +40,8 @@ public class AuthService {
 
         User newUser = new User();
 
-        newUser.setEmail(request.getEmail());
         newUser.setUsername(request.getUsername());
-
+        newUser.setEmail(request.getEmail());
         String hashedPassword = passwordEncoder.encode(request.getPassword());
         newUser.setPassword(hashedPassword);
 

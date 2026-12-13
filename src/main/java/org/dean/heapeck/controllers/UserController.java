@@ -37,14 +37,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping
-    public ResponseEntity<UserResponse> createUser(@RequestBody @Valid UserRequest user){
-        UserResponse createdUser = userService.createUser(user);
-
-        return ResponseEntity.status(201).body(createdUser);
-
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, UserRequest user) {
         UserResponse updatedUser = userService.updateUser(id, user);

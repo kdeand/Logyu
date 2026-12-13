@@ -31,20 +31,6 @@ public class UserService {
         );
     }
 
-    //create user
-    public UserResponse createUser(UserRequest request) {
-        User user = new User();
-
-        user.setEmail(request.getEmail());
-        user.setUsername(request.getUsername());
-        user.setPassword(request.getPassword());
-
-        User savedUser = userRepository.save(user);
-
-        return toResponse(savedUser);
-
-    }
-
     //getUserById
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with this ID: " + id));

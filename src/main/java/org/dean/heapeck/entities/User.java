@@ -29,6 +29,7 @@ public class User implements Serializable {
     private String email;
 
     @NotBlank
+    @Column(name = "password_hash")
     private String password;
 
     @CreationTimestamp

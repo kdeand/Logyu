@@ -71,7 +71,8 @@ public class AuthService {
         return new LoginResponse(
                 user.getId(),
                 user.getUsername(),
-                user.getEmail()
+                user.getEmail(),
+                token
         );
     }
 }

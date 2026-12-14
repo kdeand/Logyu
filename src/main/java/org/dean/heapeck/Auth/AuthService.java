@@ -5,6 +5,7 @@ import org.dean.heapeck.Auth.dto.LoginResponse;
 import org.dean.heapeck.Auth.dto.SignupRequest;
 import org.dean.heapeck.dto.UserResponse;
 import org.dean.heapeck.entities.User;
+import org.dean.heapeck.enums.Role;
 import org.dean.heapeck.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,6 @@ public class AuthService {
         newUser.setEmail(request.getEmail());
         String hashedPassword = passwordEncoder.encode(request.getPassword());
         newUser.setPassword(hashedPassword);
-
         User user = userRepository.save(newUser);
 
         return toResponse(user);

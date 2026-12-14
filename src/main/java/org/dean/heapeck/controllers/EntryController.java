@@ -9,6 +9,7 @@ import org.dean.heapeck.services.EntryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.sql.ClientInfoStatus;
 import java.util.List;
 
@@ -46,7 +47,7 @@ public class EntryController {
     }
 
     @PutMapping
-    public ResponseEntity<EntryResponse> updateEntry(@PathVariable Long id, EntryRequest request){
+    public ResponseEntity<EntryResponse> updateEntry(@PathVariable Long id, EntryRequest request) throws AccessDeniedException {
         EntryResponse updatedEntry = entryService.updateEntry(id, request);
 
         if(updatedEntry == null) {
@@ -57,8 +58,8 @@ public class EntryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEntry(@PathVariable Long id, EntryRequest entry) {
-        boolean deleted = entryService.deleteEntry(id);
+    public ResponseEntity<Void> deleteEntry(@PathVariable Long id, EntryRequest request) throws AccessDeniedException {
+        boolean deleted = entryService.deleteEntry(id, request);
 
         if(!deleted) {
             ResponseEntity.notFound().build();

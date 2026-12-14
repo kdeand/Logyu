@@ -1,6 +1,7 @@
 package org.dean.heapeck.services;
 
 
+import jakarta.transaction.Transactional;
 import org.dean.heapeck.dto.ProfileRequest;
 import org.dean.heapeck.dto.ProfileResponse;
 import org.dean.heapeck.entities.Profile;
@@ -9,6 +10,7 @@ import org.dean.heapeck.exceptions.ProfileNotFoundException;
 import org.dean.heapeck.exceptions.UserNotFoundException;
 import org.dean.heapeck.repositories.ProfileRepository;
 import org.dean.heapeck.repositories.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -49,12 +51,14 @@ public class ProfileService {
     }
 
     //getbyid
+    @PreAuthorize("hasRole('ADMIN')")
     public ProfileResponse getProfileById(Long id) {
         Profile profile = profileRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
         return toResponse(profile);
     }
 
     //createProfile
+    @Transactional
     public ProfileResponse createProfile(ProfileRequest request) {
         User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 

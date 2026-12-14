@@ -5,12 +5,17 @@ import org.dean.heapeck.dto.EntryRequest;
 import org.dean.heapeck.dto.EntryResponse;
 import org.dean.heapeck.entities.Entry;
 import org.dean.heapeck.entities.Project;
+import org.dean.heapeck.entities.User;
 import org.dean.heapeck.exceptions.EntryNotFoundException;
 import org.dean.heapeck.exceptions.ProjectNotFoundException;
 import org.dean.heapeck.repositories.EntryRepository;
 import org.dean.heapeck.repositories.ProjectRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @Service
@@ -22,6 +27,12 @@ public class EntryService {
     public EntryService(EntryRepository entryRepository, ProjectRepository projectRepository) {
         this.entryRepository = entryRepository;
         this.projectRepository = projectRepository;
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+        return (User) authentication.getPrincipal();
     }
 
     public EntryResponse toResponse(Entry entry) {
@@ -42,7 +53,6 @@ public class EntryService {
     @Transactional
     public EntryResponse createEntry(EntryRequest request){
         //getProject id
-        //rbac for access ?? < -- figure this out honestly
         Project project = projectRepository.findById(request.getProject().getId()).orElseThrow(() -> new ProjectNotFoundException("Project not found with ID: " + request.getProject()));
 
         if(!projectRepository.existsById(project.getId())) {
@@ -66,20 +76,28 @@ public class EntryService {
     }
 
     //get
-
+    //get all entries for a project
+    @PreAuthorize("hasRole('ADMIN')")
     public List<EntryResponse> getAllEntry() {
         return entryRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     //getById
+    @PreAuthorize("hasRole('ADMIN')")
     public EntryResponse getEntryById(Long id){
         Entry entry = entryRepository.findById(id).orElseThrow(() -> new EntryNotFoundException("No entry found with this id "+ id));
         return toResponse(entry);
     }
 
     //update
-    public EntryResponse updateEntry(Long id, EntryRequest request) {
-        //still confused on how it is with logic that has cascading parents. might check it out, might not lmaoooo
+    public EntryResponse updateEntry(Long id, EntryRequest request) throws AccessDeniedException {
+        User currentUser = getCurrentUser();
+        if(!currentUser.getId().equals(request.getProject().getUser().getId())){
+            throw new AccessDeniedException(
+                    "This project does not belong to you"
+            );
+        }
+
         Entry existingEntry = entryRepository.findById(id).orElseThrow(() -> new EntryNotFoundException("Entry not found with this id: " + id));
 
         existingEntry.setTitle(request.getTitle());
@@ -91,7 +109,13 @@ public class EntryService {
         return toResponse(updatedEntry);
     }
     //delete
-    public boolean deleteEntry(Long id) {
+    public boolean deleteEntry(Long id, EntryRequest request) throws AccessDeniedException {
+        User currentUser = getCurrentUser();
+        if(!currentUser.getId().equals(request.getProject().getUser().getId())){
+            throw new AccessDeniedException(
+                    "This entry does not belong to you."
+            );
+        }
         if(!entryRepository.existsById(id)) {
             return false;
         }

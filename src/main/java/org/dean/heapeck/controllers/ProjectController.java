@@ -57,8 +57,8 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(@PathVariable Long id, ProjectRequest project) {
-        boolean deleted = projectService.deleteProject(id);
+    public ResponseEntity<Void> deleteProject(@PathVariable Long id, ProjectRequest request) throws AccessDeniedException {
+        boolean deleted = projectService.deleteProject(id, request);
 
         if(!deleted) {
             ResponseEntity.notFound().build();

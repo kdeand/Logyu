@@ -2,10 +2,12 @@ package org.dean.heapeck.services;
 
 import org.dean.heapeck.dto.ProjectRequest;
 import org.dean.heapeck.dto.ProjectResponse;
+import org.dean.heapeck.dto.UserRequest;
 import org.dean.heapeck.entities.Project;
 import org.dean.heapeck.entities.User;
 import org.dean.heapeck.exceptions.ProjectNotFoundException;
 import org.dean.heapeck.repositories.ProjectRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -40,11 +42,14 @@ public class ProjectService {
     }
 
     //get all
+    //where do I even get this
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ProjectResponse> getAllProjects(Long user) {
         return projectRepository.findAllByUser_Id(user).stream().map(this::toResponse).toList();
     }
 
     //get all by id
+    //this can be possible
     public ProjectResponse getProjectById(Long id) throws AccessDeniedException {
         //getcurrentuser
         User currentUser = getCurrentUser();
@@ -62,12 +67,9 @@ public class ProjectService {
     //createproject
 
     public ProjectResponse createProject(ProjectRequest request){
-        //make the project
-        //any checks? no, the id is automatically created
-        //getSomething right
-        //does it need to sit with a new user? Yes it does.
         User currentUser = getCurrentUser();
         Project project = new Project();
+
         project.setUser(currentUser);
         project.setName(request.getName());
         project.setDescription(request.getDescription());
@@ -79,11 +81,7 @@ public class ProjectService {
     //updateproject
 
     public ProjectResponse updateProject(Long id, ProjectRequest request) throws AccessDeniedException{
-
-        //pretty sure this needs a lot more logic? like checking if the id exists
-
         User currentUser = getCurrentUser();
-
         Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(()
                 -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
 
@@ -103,8 +101,17 @@ public class ProjectService {
         return toResponse(savedProject);
     }
     //deleteproject
-    //switch this to the appropriate business logic
-    public boolean deleteProject(Long id) {
+    public boolean deleteProject(Long id, ProjectRequest request) throws AccessDeniedException {
+        User currentUser = getCurrentUser();
+        Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(()
+                -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
+
+        if (!currentUser.getId().equals(currentProject.getUser().getId())) {
+            throw new AccessDeniedException(
+                    "You do not own this project"
+            );
+        }
+
         if(!projectRepository.existsById(id)) {
             return false;
         }

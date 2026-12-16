@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Getter
 @AllArgsConstructor
+//todo: remove username from login request
 public class LoginRequest {
     @NotNull
     @Email

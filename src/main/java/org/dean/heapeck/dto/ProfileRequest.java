@@ -5,13 +5,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.dean.heapeck.entities.User;
 
 @Getter
 @Setter
 public class ProfileRequest {
 
     @NotBlank
-    private Long userId;
+    private User userId;
 
     @NotBlank
     private String displayName;
@@ -21,4 +22,6 @@ public class ProfileRequest {
 
     @NotBlank
     private String avatarUrl;
+
+
 }

@@ -50,6 +50,7 @@ public class AuthService {
         return toResponse(user);
     }
 
+    //todo: fix null
     public LoginResponse login(LoginRequest request) {
         if(userRepository.findByEmail(request.getEmail()).isEmpty()){
             return null;

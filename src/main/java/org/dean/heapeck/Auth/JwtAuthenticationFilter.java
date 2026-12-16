@@ -57,12 +57,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         //to know who is authenticated, create an object
-
         //create the simple granted authorities list
         List<SimpleGrantedAuthority> authorities =
                 List.of(
                         new SimpleGrantedAuthority(
-                                "ROLE_USER"
+                                "ROLE_" + user.getRole().name()
                         )
                 );
 

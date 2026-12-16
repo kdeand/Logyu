@@ -8,6 +8,7 @@ import org.dean.heapeck.entities.User;
 @Getter
 @Setter
 public class ProjectRequest {
+
     @NotBlank
     private User user;
 

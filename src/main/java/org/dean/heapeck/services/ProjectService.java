@@ -65,7 +65,6 @@ public class ProjectService {
         return toResponse(project);
     }
     //createproject
-
     public ProjectResponse createProject(ProjectRequest request){
         User currentUser = getCurrentUser();
         Project project = new Project();

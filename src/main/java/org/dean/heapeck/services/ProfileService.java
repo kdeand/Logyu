@@ -60,12 +60,8 @@ public class ProfileService {
     //createProfile
     @Transactional
     public ProfileResponse createProfile(ProfileRequest request) {
-        User user = userRepository.findById(request.getUserId().getId()).orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 
-        if(profileRepository.existsByUser(user)) {
-            throw new IllegalStateException("Profile already exists for this user");
-        }
-
+        User user = getCurrentUser();
         Profile profile = new Profile();
 
         profile.setUser(user);

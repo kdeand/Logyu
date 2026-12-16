@@ -12,9 +12,6 @@ import org.dean.heapeck.entities.User;
 public class ProfileRequest {
 
     @NotBlank
-    private User userId;
-
-    @NotBlank
     private String displayName;
 
     @NotNull

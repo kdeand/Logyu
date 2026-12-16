@@ -14,7 +14,7 @@ import java.sql.ClientInfoStatus;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/entries")
 public class EntryController {
 
     private final EntryService entryService;

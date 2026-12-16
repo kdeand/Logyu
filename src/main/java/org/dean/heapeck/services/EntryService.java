@@ -53,8 +53,13 @@ public class EntryService {
     @Transactional
     public EntryResponse createEntry(EntryRequest request){
         //getProject id
-        Project project = projectRepository.findById(request.getProject().getId()).orElseThrow(() -> new ProjectNotFoundException("Project not found with ID: " + request.getProject()));
-
+        Project project = projectRepository
+                .findById(request.getProject())
+                .orElseThrow(() ->
+                        new ProjectNotFoundException(
+                                "Project not found with ID: " + request.getProject()
+                        )
+                );
         if(!projectRepository.existsById(project.getId())) {
             throw new IllegalStateException("This project doesn't exist");
         }
@@ -64,7 +69,7 @@ public class EntryService {
         Entry entry = new Entry();
         //call entryCount, pass entryid
 
-        entry.setProject(request.getProject());
+        entry.setProject(project);
         //entry number need to figure out automatic numbering
         entry.setEntryNumber(nextNumber);
         entry.setTitle(request.getTitle());
@@ -92,7 +97,14 @@ public class EntryService {
     //update
     public EntryResponse updateEntry(Long id, EntryRequest request) throws AccessDeniedException {
         User currentUser = getCurrentUser();
-        if(!currentUser.getId().equals(request.getProject().getUser().getId())){
+        Project project = projectRepository
+                .findById(request.getProject())
+                .orElseThrow(() ->
+                        new ProjectNotFoundException(
+                                "Project not found with ID: " + request.getProject()
+                        )
+                );
+        if(!currentUser.getId().equals(project.getUser().getId())){
             throw new AccessDeniedException(
                     "This project does not belong to you"
             );
@@ -111,7 +123,14 @@ public class EntryService {
     //delete
     public boolean deleteEntry(Long id, EntryRequest request) throws AccessDeniedException {
         User currentUser = getCurrentUser();
-        if(!currentUser.getId().equals(request.getProject().getUser().getId())){
+        Project project = projectRepository
+                .findById(request.getProject())
+                .orElseThrow(() ->
+                        new ProjectNotFoundException(
+                                "Project not found!"
+                        )
+                );
+        if(!currentUser.getId().equals(project.getUser().getId())){
             throw new AccessDeniedException(
                     "This entry does not belong to you."
             );

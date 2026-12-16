@@ -1,5 +1,6 @@
 package org.dean.heapeck.dto;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.dean.heapeck.entities.Project;
@@ -10,7 +11,8 @@ import java.time.LocalDateTime;
 @Setter
 @Getter
 public class EntryRequest {
-    private Project project;
+    @NotNull
+    private Long project; //name
     private String title;
     private String description;
     private String photo_url;

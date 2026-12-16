@@ -1,6 +1,7 @@
 package org.dean.heapeck.repositories;
 
 import jakarta.persistence.LockModeType;
+import jakarta.validation.constraints.NotBlank;
 import org.dean.heapeck.entities.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -19,4 +20,5 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     @Query("SELECT p FROM Project p WHERE p.id = :id")
     Optional<Project> findByIdForUpdate(@Param("id") Long id);
 
+    Optional<Project> findByNameAndUser_Id(String name, Long userId);
 }

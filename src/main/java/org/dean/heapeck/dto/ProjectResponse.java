@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @Setter
 @AllArgsConstructor
 public class ProjectResponse {
-    private User user;
     private String name;
     private String description;
     private LocalDateTime createdAt;

@@ -26,6 +26,7 @@ public class Project {
     private User user;
 
     @NotBlank
+    @Column(unique = true)
     private String name;
 
     @NotBlank

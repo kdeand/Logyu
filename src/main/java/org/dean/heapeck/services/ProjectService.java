@@ -27,7 +27,6 @@ public class ProjectService {
 
     public ProjectResponse toResponse(Project project) {
         return new ProjectResponse(
-                project.getUser(),
                 project.getName(),
                 project.getDescription(),
                 project.getCreated_at(),
@@ -77,12 +76,16 @@ public class ProjectService {
 
         return toResponse(savedProject);
     }
-    //updateproject
 
+    //updateproject
     public ProjectResponse updateProject(Long id, ProjectRequest request) throws AccessDeniedException{
         User currentUser = getCurrentUser();
-        Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(()
-                -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
+
+        Project currentProject = projectRepository
+                .findByNameAndUser_Id(request.getName(), getCurrentUser().getId())
+                .orElseThrow(() ->
+                        new ProjectNotFoundException("Project not found")
+                );
 
         if (!currentUser.getId().equals(currentProject.getUser().getId())) {
             throw new AccessDeniedException(
@@ -102,8 +105,12 @@ public class ProjectService {
     //deleteproject
     public boolean deleteProject(Long id, ProjectRequest request) throws AccessDeniedException {
         User currentUser = getCurrentUser();
-        Project currentProject = projectRepository.findById(request.getUser().getId()).orElseThrow(()
-                -> new ProjectNotFoundException("Project not found with name: " + request.getName()));
+        Project currentProject = projectRepository
+                .findByNameAndUser_Id(request.getName(), getCurrentUser().getId())
+                .orElseThrow(() ->
+                        new ProjectNotFoundException("Project not found")
+                );
+
 
         if (!currentUser.getId().equals(currentProject.getUser().getId())) {
             throw new AccessDeniedException(

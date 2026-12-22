@@ -29,7 +29,7 @@ public class EntryController {
         return ResponseEntity.ok(entry);
     }
 
-    @GetMapping("/api/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<EntryResponse> getEntryById(@PathVariable Long id) throws AccessDeniedException {
         EntryResponse entry = entryService.getEntryById(id);
 

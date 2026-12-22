@@ -26,7 +26,7 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-    @GetMapping("/api/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id){
         UserResponse user = userService.getUserById(id);
 

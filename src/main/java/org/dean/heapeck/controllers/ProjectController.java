@@ -27,7 +27,7 @@ public class ProjectController {
         return ResponseEntity.ok(projects);
     }
 
-    @GetMapping("/api/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ProjectResponse> getProjectById(@PathVariable Long id) throws AccessDeniedException {
         ProjectResponse project = projectService.getProjectById(id);
 

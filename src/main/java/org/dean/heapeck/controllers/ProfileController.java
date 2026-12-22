@@ -25,7 +25,7 @@ public class ProfileController {
         return ResponseEntity.ok(profiles);
     }
 
-    @GetMapping("/api/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ProfileResponse> getProfileById(@PathVariable Long id){
         ProfileResponse profile = profileService.getProfileById(id);
 

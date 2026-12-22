@@ -30,7 +30,7 @@ public class EntryController {
     }
 
     @GetMapping("/api/{id}")
-    public ResponseEntity<EntryResponse> getEntryById(@PathVariable Long id){
+    public ResponseEntity<EntryResponse> getEntryById(@PathVariable Long id) throws AccessDeniedException {
         EntryResponse entry = entryService.getEntryById(id);
 
         if(entry == null){
@@ -46,8 +46,8 @@ public class EntryController {
         return ResponseEntity.status(201).body(createdEntry);
     }
 
-    @PutMapping
-    public ResponseEntity<EntryResponse> updateEntry(@PathVariable Long id, EntryRequest request) throws AccessDeniedException {
+    @PutMapping("/{id}")
+    public ResponseEntity<EntryResponse> updateEntry(@PathVariable("id") Long id, @RequestBody EntryRequest request) throws AccessDeniedException {
         EntryResponse updatedEntry = entryService.updateEntry(id, request);
 
         if(updatedEntry == null) {
@@ -58,13 +58,8 @@ public class EntryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEntry(@PathVariable Long id, EntryRequest request) throws AccessDeniedException {
-        boolean deleted = entryService.deleteEntry(id, request);
-
-        if(!deleted) {
-            ResponseEntity.notFound().build();
-        }
-
+    public ResponseEntity<Void> deleteEntry(@PathVariable Long id) throws AccessDeniedException {
+        entryService.deleteEntry(id);
         return ResponseEntity.noContent().build();
     }
 }

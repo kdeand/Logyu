@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.nio.file.AccessDeniedException;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class EntryService {
@@ -88,59 +89,62 @@ public class EntryService {
     }
 
     //getById
-    @PreAuthorize("hasRole('ADMIN')")
-    public EntryResponse getEntryById(Long id){
+
+    public EntryResponse getEntryById(Long id) throws AccessDeniedException {
+        User currentUser = getCurrentUser();
+
         Entry entry = entryRepository.findById(id).orElseThrow(() -> new EntryNotFoundException("No entry found with this id "+ id));
+
+        if (!Objects.equals(
+                currentUser.getId(),
+                entry.getProject().getUser().getId()
+        )) {
+            throw new AccessDeniedException("You do not own this entry.");
+        }
         return toResponse(entry);
     }
 
     //update
-    public EntryResponse updateEntry(Long id, EntryRequest request) throws AccessDeniedException {
+    public EntryResponse updateEntry(Long id, EntryRequest request)
+            throws AccessDeniedException {
+
         User currentUser = getCurrentUser();
-        Project project = projectRepository
-                .findById(request.getProject())
-                .orElseThrow(() ->
-                        new ProjectNotFoundException(
-                                "Project not found with ID: " + request.getProject()
-                        )
-                );
-        if(!currentUser.getId().equals(project.getUser().getId())){
+
+        Entry existingEntry = entryRepository.findById(id)
+                .orElseThrow(() -> new EntryNotFoundException(
+                        "Entry not found with this id: " + id
+                ));
+
+        if (!currentUser.getId().equals(
+                existingEntry.getProject().getUser().getId())) {
+
             throw new AccessDeniedException(
-                    "This project does not belong to you"
+                    "You do not own this entry."
             );
         }
-
-        Entry existingEntry = entryRepository.findById(id).orElseThrow(() -> new EntryNotFoundException("Entry not found with this id: " + id));
-
         existingEntry.setTitle(request.getTitle());
         existingEntry.setDescription(request.getDescription());
         existingEntry.setPhotoUrl(request.getPhoto_url());
 
         Entry updatedEntry = entryRepository.save(existingEntry);
 
+        System.out.println(request.getDescription());
         return toResponse(updatedEntry);
     }
     //delete
-    public boolean deleteEntry(Long id, EntryRequest request) throws AccessDeniedException {
+    public void deleteEntry(Long id) throws AccessDeniedException {
         User currentUser = getCurrentUser();
-        Project project = projectRepository
-                .findById(request.getProject())
-                .orElseThrow(() ->
-                        new ProjectNotFoundException(
-                                "Project not found!"
-                        )
-                );
-        if(!currentUser.getId().equals(project.getUser().getId())){
-            throw new AccessDeniedException(
-                    "This entry does not belong to you."
-            );
-        }
-        if(!entryRepository.existsById(id)) {
-            return false;
+
+        Entry entry = entryRepository.findById(id)
+                .orElseThrow(() -> new EntryNotFoundException(
+                        "Entry not found with id: " + id
+                ));
+
+        if (!currentUser.getId().equals(entry.getProject().getUser().getId())) {
+            throw new AccessDeniedException("You do not own this entry.");
         }
 
-        entryRepository.deleteById(id);
-        return true;
+        entryRepository.delete(entry);
     }
 
 }

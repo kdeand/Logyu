@@ -46,7 +46,7 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, ProjectRequest project) throws AccessDeniedException {
+    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, @RequestBody ProjectRequest project) throws AccessDeniedException {
         ProjectResponse updatedProject = projectService.updateProject(id, project);
 
         if (updatedProject == null) {
@@ -57,13 +57,8 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(@PathVariable Long id, ProjectRequest request) throws AccessDeniedException {
-        boolean deleted = projectService.deleteProject(id, request);
-
-        if(!deleted) {
-            ResponseEntity.notFound().build();
-        }
-
+    public ResponseEntity<Void> deleteProject(@PathVariable Long id) throws AccessDeniedException {
+        projectService.deleteProject(id);
         return ResponseEntity.noContent().build();
     }
 }
